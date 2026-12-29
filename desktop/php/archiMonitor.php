@@ -1,5 +1,5 @@
 <?php
-// Last Modified : 2026/06/26 18:31:02
+// Last Modified : 2026/12/29 11:39:16
 
 /* This file is part of Jeedom.
 *
@@ -58,6 +58,7 @@ foreach ($cmds as $cmd) {
   $history__smooth = $cmd['history__smooth'] != '' ? $cmd['history__smooth'] : '-1';
   $data .= 'history__smooth: "' . $history__smooth . '",';
   $data .= 'historyArchNoDuplicate: "' . $cmd['historyArchNoDuplicate'] . '",';
+  $data .= 'historyRetentionMode: "' . $cmd['historyRetentionMode'] . '",';
   $data .= 'calculValueOffset: "' . $cmd['calculValueOffset']  . '",';
   $data .= 'historizeRound: "' . $cmd['historizeRound']  . '",';
   $data .= 'historizeArchRound: "' . $cmd['historizeArchRound']  . '",';
@@ -180,6 +181,23 @@ $objects_data .= '};';
     "min": '{{Minimum}}',
     "max": '{{Maximum}}',
     "none": '{{Aucun}}'
+  }
+
+  var historyRetentionMode_list = {
+    "none": "{{Normal}}",
+    "current_day": '{{Dernière valeur du jour}}',
+    "current_day_keep_first": '{{Première et dernière valeur du jour}}',
+    "current_month": '{{Dernière valeur du mois}}',
+    "current_month_keep_first": '{{Première et dernière valeur du mois}}'
+  }
+
+  var historyRetentionMode_header_list = {
+    "": "{{Tous}}",
+    "none": "{{Normal}}",
+    "current_day": '{{Dernière valeur du jour}}',
+    "current_day_keep_first": '{{Première et dernière valeur du jour}}',
+    "current_month": '{{Dernière valeur du mois}}',
+    "current_month_keep_first": '{{Première et dernière valeur du mois}}'
   }
 
   var historyPurge_list = {
@@ -1354,7 +1372,27 @@ $objects_data .= '};';
               return value;
             }
           },
-
+          {
+            title: '{{Rétention}}',
+            field: "historyRetentionMode",
+            width: 70,
+            hozAlign: "center",
+            editable: editable_numeric,
+            formatter: formatter_numeric_list,
+            formatterParams: historyRetentionMode_list,
+            editor: "list",
+            editorParams: {
+              values: historyRetentionMode_list
+            },
+            headerFilter: "list",
+            headerFilterParams: {
+              values: historyRetentionMode_header_list
+            },
+            mutatorData: function(value, data, type, mutatorParams) {
+              data.historyRetentionMode_last = value;
+              return value;
+            }
+          },
           {
             title: '{{Rep}}',
             field: "repeatEventManagement",
@@ -1425,8 +1463,7 @@ $objects_data .= '};';
               data.history__smooth_last = value;
               return value;
             }
-          },
-
+          }
         ]
       },
 
@@ -1804,6 +1841,10 @@ $objects_data .= '};';
           },
           {
             field: "history__smooth_last",
+            visible: false
+          },         
+          {
+            field: "historyRetentionMode_last",
             visible: false
           },
           {
@@ -2257,6 +2298,21 @@ $objects_data .= '};';
             if (debug_FillData) console.log("Commande :" + " " + cmd_id + " " + "historizeMode: " + "'" + historizeMode_cell + "'" + " -> '" + historizeMode_input + "'");
             row.getCell("historizeMode").setValue(historizeMode_input);
             set_cell_edited_style(row.getCell("historizeMode"))
+          }
+        }
+      }
+
+      if (subType == 'numeric') {
+        var historyRetentionMode_cell = row.getCell("historyRetentionMode").getValue();
+        var historyRetentionMode_input = data[i]['historyRetentionMode'];
+        if (typeof historyRetentionMode_input !== "undefined" && historyRetentionMode_input == "")
+          historyRetentionMode_input = "none"
+        if (cell_different(historyRetentionMode_cell, historyRetentionMode_input)) {
+          if (historyRetentionMode_input in historyRetentionMode_list) {
+            updated = true
+            if (debug_FillData) console.log("Commande :" + " " + cmd_id + " " + "historyRetentionMode: " + "'" + historyRetentionMode_cell + "'" + " -> '" + historyRetentionMode_input + "'");
+            row.getCell("historyRetentionMode").setValue(historyRetentionMode_input);
+            set_cell_edited_style(row.getCell("historyRetentionMode"))
           }
         }
       }

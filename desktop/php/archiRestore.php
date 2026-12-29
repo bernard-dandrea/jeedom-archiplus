@@ -1,6 +1,6 @@
 <?php
 require_once dirname(__FILE__) . '/../../core/class/archiplus.class.php';
-// Last Modified : 2026/04/07 08:29:05
+// Last Modified : 2026/12/29 11:39:08
 
 /* This file is part of Jeedom.
 *
@@ -113,13 +113,30 @@ require_once dirname(__FILE__) . '/../../core/class/archiplus.class.php';
     "none": '{{Aucun}}'
   }
 
-
   var historizeMode_header_list = {
     "": '{{Tous}}',
     "avg": '{{Moyenne}}',
     "min": '{{Minimum}}',
     "max": '{{Maximum}}',
     "none": '{{Aucun}}'
+  }
+
+
+  var historyRetentionMode_list = {
+    "none": "{{Normal}}",
+    "current_day": '{{Dernière valeur du jour}}',
+    "current_day_keep_first": '{{Première et dernière valeur du jour}}',
+    "current_month": '{{Dernière valeur du mois}}',
+    "current_month_keep_first": '{{Première et dernière valeur du mois}}'
+  }
+
+  var historyRetentionMode_header_list = {
+    "": "{{Tous}}",
+    "none": "{{Normal}}",
+    "current_day": '{{Dernière valeur du jour}}',
+    "current_day_keep_first": '{{Première et dernière valeur du jour}}',
+    "current_month": '{{Dernière valeur du mois}}',
+    "current_month_keep_first": '{{Première et dernière valeur du mois}}'
   }
 
   var historyPurge_list = {
@@ -147,7 +164,7 @@ require_once dirname(__FILE__) . '/../../core/class/archiplus.class.php';
     "-3 years": '{{3 ans}}',
     "never": '{{Jamais}}'
   }
-
+ 
   var historySmooth_list = {
     "-1": '',
     "60": '{{1 min}}',
@@ -679,6 +696,19 @@ require_once dirname(__FILE__) . '/../../core/class/archiplus.class.php';
             formatter: formatter_package,
             headerFilter: crossFilterEditor_package,
             headerFilterFunc: crossFilterFunc_package
+          },
+          {
+            title: '{{Rétention}}',
+            field: "historyRetentionMode",
+            width: 70,
+            visible: false,
+            hozAlign: "center",
+            formatter: formatter_numeric,
+            formatterParams: historyRetentionMode_list,
+            headerFilter: "list",
+            headerFilterParams: {
+              values: historyRetentionMode_header_list
+            }
           },
           {
             title: '{{Rep}}',
@@ -1457,6 +1487,7 @@ require_once dirname(__FILE__) . '/../../core/class/archiplus.class.php';
     IF(json_valid(cmd.configuration),COALESCE(json_extract(cmd.configuration, '$.historyArchiveTime'),''),'') AS historyArchiveTime,
     IF(json_valid(cmd.configuration),COALESCE(json_extract(cmd.configuration,'$.historyArchiveTimeLimit'),''),'') AS historyArchiveTimeLimit,
     IF(cmd.subType='numeric',IF(json_valid(cmd.configuration),COALESCE(JSON_EXTRACT(cmd.configuration,'$.historizeMode'),'none'),'none'),'') AS historizeMode, 
+    IF(cmd.subType='numeric',IF(json_valid(cmd.configuration),COALESCE(JSON_EXTRACT(cmd.configuration,'$.historyRetentionMode'),'none'),'none'),'') AS historyRetentionMode, 
     IF(cmd.subType='numeric',IF(json_valid(cmd.configuration),COALESCE(JSON_EXTRACT(cmd.configuration,'$.SmoothTemporal'),'0'),'0'),'') AS SmoothTemporal, 
     IF(cmd.subType='numeric',IF(json_valid(cmd.configuration),COALESCE(JSON_EXTRACT(cmd.configuration,'$.historyArchivePackage'),''),''),'') AS historyArchivePackage, 
     IF(json_valid(cmd.configuration),COALESCE(JSON_EXTRACT(cmd.configuration,'$.historyPurge'),''),'') AS historyPurge, 
