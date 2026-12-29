@@ -1,5 +1,5 @@
 <?php
-// Last Modified : 2026/08/11 08:20:20
+// Last Modified : 2026/12/29 11:21:20
 
 require_once __DIR__  . '/../../../../core/php/core.inc.php';
 
@@ -623,6 +623,7 @@ COALESCE(JSON_UNQUOTE(JSON_EXTRACT(t_cmd.configuration,'$.HistoryKeepLastValue')
 COALESCE(JSON_UNQUOTE(JSON_EXTRACT(t_cmd.configuration,'$.repeatEventManagement')),'never') AS repeatEventManagement, 
 IF(t_cmd.subType='numeric',COALESCE(JSON_UNQUOTE(JSON_EXTRACT(t_cmd.configuration,'$.history::smooth')),'-1'),'') AS 'history__smooth', 
 COALESCE(JSON_UNQUOTE(JSON_EXTRACT(t_cmd.configuration,'$.historyArchNoDuplicate')),'0') AS historyArchNoDuplicate, 
+COALESCE(JSON_UNQUOTE(JSON_EXTRACT(t_cmd.configuration,'$.historyRetentionMode')),'none') AS historyRetentionMode, 
 
 COALESCE(JSON_UNQUOTE(JSON_EXTRACT(t_cmd.configuration,'$.calculValueOffset')),'') AS calculValueOffset, 
 COALESCE(JSON_UNQUOTE(JSON_EXTRACT(t_cmd.configuration,'$.historizeRound')),'') AS historizeRound, 
